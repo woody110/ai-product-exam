@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI产品经理实战考核 — 交付方案</title>
+<style>
+:root { color-scheme: light; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f8f9fa;
+  color: #1a1a1a;
+  line-height: 1.7;
+}
+
+/* Navigation */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+  z-index: 1000;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+}
+.nav-brand {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-right: 32px;
+  white-space: nowrap;
+}
+.nav-links {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+.nav-link {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #666;
+  text-decoration: none;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.nav-link:hover { background: #f0f0f0; color: #333; }
+.nav-link.active { background: #7c4dff; color: #fff; }
+
+/* Content */
+.content {
+  margin-top: 56px;
+  padding: 40px;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Sections */
+.section {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cover */
+.cover {
+  text-align: center;
+  padding: 80px 20px;
+}
+.cover-icon {
+  font-size: 64px;
+  margin-bottom: 24px;
+}
+.cover-title {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: #1a1a1a;
+}
+.cover-subtitle {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 40px;
+}
+.cover-meta {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 40px;
+}
+.meta-item {
+  text-align: center;
+}
+.meta-label {
+  font-size: 11px;
+  color: #999;
+  margin-bottom: 4px;
+}
+.meta-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+.cover-toc {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  background: #fff;
+  padding: 24px 32px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.toc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  padding: 6px 0;
+  transition: color 0.2s;
+}
+.toc-item:hover { color: #7c4dff; }
+.toc-badge {
+  font-size: 10px;
+  background: #7c4dff;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+.toc-badge.orange { background: #ff6b35; }
+.toc-badge.green { background: #4caf50; }
+
+/* Typography for content sections */
+.section h1 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #7c4dff;
+  display: inline-block;
+}
+.section h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 36px;
+  margin-bottom: 16px;
+  color: #333;
+}
+.section h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 24px;
+  margin-bottom: 10px;
+  color: #444;
+}
+.section p {
+  margin-bottom: 12px;
+  color: #444;
+  font-size: 14px;
+}
+.section ul, .section ol {
+  margin-bottom: 12px;
+  padding-left: 20px;
+}
+.section li {
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: #444;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 13px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+th {
+  background: #f5f3ff;
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 2px solid #e8e8e8;
+}
+td {
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #555;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+
+/* Highlight boxes */
+.highlight-box {
+  background: #f5f3ff;
+  border-left: 4px solid #7c4dff;
+  padding: 16px 20px;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+  font-size: 14px;
+  color: #333;
+}
+.highlight-box.orange {
+  background: #fff8f0;
+  border-left-color: #ff6b35;
+}
+.highlight-box.green {
+  background: #f0faf0;
+  border-left-color: #4caf50;
+}
+.highlight-box strong { color: #1a1a1a; }
+
+/* Prototype embed */
+.proto-embed {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin: 20px 0;
+}
+.proto-header {
+  background: #2d2d3f;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.proto-title {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.proto-btn {
+  background: #7c4dff;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.proto-btn:hover { background: #651fff; }
+.proto-frame {
+  width: 100%;
+  height: 500px;
+  border: none;
+}
+
+/* Risk cards */
+.risk-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 16px 0;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border-left: 4px solid #ff5252;
+}
+.risk-card.medium { border-left-color: #ffa500; }
+.risk-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #333;
+}
+.risk-meta {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.risk-tag {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.risk-tag.high { background: #ffebee; color: #c62828; }
+.risk-tag.medium { background: #fff3e0; color: #e65100; }
+.risk-tag.fatal { background: #fce4ec; color: #ad1457; }
+
+/* MVP cards */
+.mvp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+.mvp-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+.mvp-card.keep { border-top: 3px solid #4caf50; }
+.mvp-card.cut { border-top: 3px solid #ff5252; }
+.mvp-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.mvp-card.keep .mvp-card-title { color: #2e7d32; }
+.mvp-card.cut .mvp-card-title { color: #c62828; }
+.mvp-card-desc {
+  font-size: 12px;
+  color: #777;
+}
+
+/* Milestone timeline */
+.milestone {
+  display: flex;
+  gap: 16px;
+  margin: 20px 0;
+}
+.milestone-item {
+  flex: 1;
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  position: relative;
+}
+.milestone-item::after {
+  content: '→';
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ccc;
+  font-size: 18px;
+}
+.milestone-item:last-child::after { display: none; }
+.milestone-phase {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7c4dff;
+  margin-bottom: 6px;
+}
+.milestone-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.milestone-time {
+  font-size: 11px;
+  color: #999;
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<div class="nav">
+  <div class="nav-brand">🤖 AI寻宝探险家</div>
+  <div class="nav-links">
+    <a class="nav-link active" onclick="showSection('cover')">首页</a>
+    <a class="nav-link" onclick="showSection('task1')">任务一：场景定义</a>
+    <a class="nav-link" onclick="showSection('task2-arch')">任务二：架构图</a>
+    <a class="nav-link" onclick="showSection('task2-proto')">任务二：交互原型</a>
+    <a class="nav-link" onclick="showSection('task2-risk')">任务二：风险环节</a>
+    <a class="nav-link" onclick="showSection('task3')">任务三：落地规划</a>
+  </div>
+</div>
+
+<!-- Cover -->
+<div class="content">
+<div class="section active" id="sec-cover">
+  <div class="cover">
+    <div class="cover-icon">🏴‍☠️</div>
+    <div class="cover-title">AI寻宝探险家</div>
+    <div class="cover-subtitle">为8-12岁孩子设计的"AI+硬件"编程学习产品</div>
+    <div class="cover-meta">
+      <div class="meta-item">
+        <div class="meta-label">目标用户</div>
+        <div class="meta-value">8-12岁少儿</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">使用场景</div>
+        <div class="meta-value">线下编程课堂 · 90分钟</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">核心理念</div>
+        <div class="meta-value">AI赋能编程 · 硬件让成果活起来</div>
+      </div>
+    </div>
+    <div class="cover-toc">
+      <div class="toc-item" onclick="showSection('task1')"><span class="toc-badge">任务一</span> 场景与产品定义</div>
+      <div class="toc-item" onclick="showSection('task2-arch')"><span class="toc-badge orange">任务二</span> 产品架构图</div>
+      <div class="toc-item" onclick="showSection('task2-proto')"><span class="toc-badge orange">任务二</span> 关键交互原型（3个可操作Demo）</div>
+      <div class="toc-item" onclick="showSection('task2-risk')"><span class="toc-badge orange">任务二</span> 最容易出问题的环节</div>
+      <div class="toc-item" onclick="showSection('task3')"><span class="toc-badge green">任务三</span> 落地规划（MVP + 风险）</div>
+    </div>
+  </div>
+</div>
+
+<!-- Task 1 -->
+<div class="section" id="sec-task1">
+  <h1>任务一：场景与产品定义</h1>
+
+  <h2>教学场景描述</h2>
+
+  <div class="highlight-box">
+    <strong>产品名：AI寻宝探险家</strong><br>
+    孩子通过图形化编程 + AI辅助，教会机器人"看懂"环境、"听懂"指令，自主完成一场寻宝探险任务。
+  </div>
+
+  <h3>孩子要完成的任务</h3>
+  <p>在一张桌面寻宝地图上，孩子需要编程让机器人完成：</p>
+  <ol>
+    <li><strong>识别路径</strong> — 机器人通过摄像头识别地图上的路线标记，沿路前进</li>
+    <li><strong>寻找宝物</strong> — 到达目标区域后，识别不同颜色/形状的"宝石"</li>
+    <li><strong>智能分拣</strong> — 按规则将不同宝石推入对应的"宝箱"区域</li>
+    <li><strong>报告成果</strong> — 机器人语音播报寻宝结果</li>
+  </ol>
+  <p>孩子不是在"遥控"机器人，而是在<strong>编写规则让机器人自主决策</strong>——这是核心教学目标。</p>
+
+  <h3>用到的AI能力</h3>
+  <table>
+    <tr><th>AI能力</th><th>具体应用</th><th>教学目的</th></tr>
+    <tr><td>视觉识别</td><td>摄像头识别颜色、形状、路线标记</td><td>理解"感知"——机器如何获取信息</td></tr>
+    <tr><td>AI辅助编程</td><td>卡住时给出思路提示（非直接答案）</td><td>降低挫败感，培养独立解题能力</td></tr>
+    <tr><td>路径规划</td><td>AI建议最优路线（可选择采纳）</td><td>理解"决策"——机器如何选择行动</td></tr>
+    <tr><td>语音合成</td><td>机器人播报任务状态和结果</td><td>增强拟人感，强化反馈闭环</td></tr>
+  </table>
+
+  <h3>硬件参与方式</h3>
+  <table>
+    <tr><th>硬件</th><th>角色</th><th>选型思路</th></tr>
+    <tr><td>编程机器人（mBot2）</td><td>主体执行者</td><td>复用现有教具，降低采购成本</td></tr>
+    <tr><td>摄像头模块</td><td>视觉感知</td><td>mBot2已内置，无需外接</td></tr>
+    <tr><td>寻宝地图桌垫（60×90cm）</td><td>场地道具</td><td>印刷品，低成本可批量复制</td></tr>
+    <tr><td>彩色积木块</td><td>宝石道具</td><td>标准化教具，不同颜色代表不同宝石</td></tr>
+  </table>
+
+  <div class="highlight-box green">
+    <strong>设计原则：</strong>不额外研发硬件，通过模块化外接 + 教具设计实现场景升级。
+  </div>
+
+  <h3>90分钟课堂流程</h3>
+  <table>
+    <tr><th>阶段</th><th>时长</th><th>内容</th><th>教学目标</th></tr>
+    <tr><td><strong>引入</strong></td><td>10min</td><td>演示"笨机器人"vs"聪明机器人"，提问差别在哪</td><td>激发兴趣，引出感知-判断-行动框架</td></tr>
+    <tr><td><strong>学习</strong></td><td>20min</td><td>讲解视觉识别原理 + 演示AI积木块用法 + 跟练</td><td>掌握AI模块基本用法</td></tr>
+    <tr><td><strong>创造</strong></td><td>35min</td><td>独立/结对编程完成完整寻宝逻辑，AI辅助全程可用</td><td>综合运用循环、条件、传感器</td></tr>
+    <tr><td><strong>挑战</strong></td><td>20min</td><td>各组同时执行程序，比拼正确率和速度</td><td>驱动迭代优化，培养调试意识</td></tr>
+    <tr><td><strong>总结</strong></td><td>5min</td><td>冠军组分享，回顾知识框架</td><td>巩固知识，建立期待感</td></tr>
+  </table>
+
+  <h2>场景选择依据</h2>
+
+  <h3>对8-12岁孩子的吸引力</h3>
+  <ul>
+    <li><strong>寻宝叙事天然有吸引力</strong> — 8-12岁是探索欲旺盛阶段，寻宝、解谜是最受欢迎的游戏母题</li>
+    <li><strong>即时物理反馈</strong> — 真实机器人在眼前动，编程→执行延迟极短，成就感强烈</li>
+    <li><strong>竞技机制</strong> — 竞赛激发胜负欲，驱动主动优化代码</li>
+    <li><strong>拟人化叙事</strong> — 机器人是"探险伙伴"，降低技术畏惧感</li>
+  </ul>
+
+  <h3>教学价值</h3>
+  <table>
+    <tr><th>维度</th><th>学习成果</th></tr>
+    <tr><td>编程能力</td><td>循环结构、条件判断、事件触发、调试方法</td></tr>
+    <tr><td>AI认知</td><td>理解视觉识别原理，感知AI的边界（会出错）</td></tr>
+    <tr><td>计算思维</td><td>问题拆解、抽象建模</td></tr>
+    <tr><td>工程素养</td><td>调试、迭代优化、从失败中学习</td></tr>
+  </table>
+
+  <div class="highlight-box orange">
+    <strong>与纯编程课的差异化价值：</strong>传统编程课的成果是"屏幕上的动画"，本产品的成果是"一个能自主决策的物理机器人"——家长感知度高，孩子的成就感来自真实世界的反馈。
+  </div>
+
+  <h3>技术和成本的可实现性</h3>
+  <table>
+    <tr><th>维度</th><th>评估</th></tr>
+    <tr><td>硬件成本</td><td>复用mBot2（已有库存无增量）+ 桌垫¥30 + 积木¥20/套</td></tr>
+    <tr><td>AI能力</td><td>视觉识别：OpenCV成熟方案；AI编程助手：LLM API + Prompt模板</td></tr>
+    <tr><td>平台开发</td><td>基于现有图形化编程平台增加AI积木块，非从零开发</td></tr>
+    <tr><td>标准化</td><td>地图标准化、规则固定、AI提示预设——不依赖个人能力</td></tr>
+    <tr><td>扩展性</td><td>更换地图主题 + 增加难度 → 多节进阶课程体系</td></tr>
+  </table>
+</div>
+
+<!-- Task 2: Architecture -->
+<div class="section" id="sec-task2-arch">
+  <h1>任务二：产品架构图</h1>
+  <p>五层架构设计 + 核心数据流转路径。点击下方按钮可在新窗口中查看完整交互版本。</p>
+
+  <div class="proto-embed">
+    <div class="proto-header">
+      <span class="proto-title">产品架构图 — 五层架构 + 数据流转</span>
+      <a class="proto-btn" href="architecture.html" target="_blank">↗ 新窗口打开</a>
+    </div>
+    <iframe class="proto-frame" src="architecture.html"></iframe>
+  </div>
+</div>
+
+<!-- Task 2: Prototypes -->
+<div class="section" id="sec-task2-proto">
+  <h1>任务二：关键交互设计</h1>
+  <p>以下3个交互原型均可操作，点击右下角的演示按钮体验完整流程。</p>
+
+  <h2>交互1：AI辅助编程提示</h2>
+  <div class="highlight-box">
+    <strong>设计逻辑：</strong>系统检测到孩子在某一步停留超过3分钟时，AI主动介入。提示分3个等级递进：方向引导 → 思路拆解 → 具体指导，孩子可以在任何等级选择"我懂了"回去自己做。
+  </div>
+  <div class="proto-embed">
+    <div class="proto-header">
+      <span class="proto-title">原型1：AI辅助编程提示 — 3级渐进提示</span>
+      <a class="proto-btn" href="proto1-ai-hint.html" target="_blank">↗ 新窗口打开</a>
+    </div>
+    <iframe class="proto-frame" src="proto1-ai-hint.html" style="height:580px"></iframe>
+  </div>
+
+  <h2>交互2：机器人"学会"新能力</h2>
+  <div class="highlight-box">
+    <strong>设计逻辑：</strong>从点击"下载"到机器人执行，每一步都有清晰的状态反馈和情感化设计（编译→传输→解锁能力→实机执行），让"编程→物理世界"的闭环有仪式感。
+  </div>
+  <div class="proto-embed">
+    <div class="proto-header">
+      <span class="proto-title">原型2：编程→下载→执行 反馈闭环</span>
+      <a class="proto-btn" href="proto2-robot-skill.html" target="_blank">↗ 新窗口打开</a>
+    </div>
+    <iframe class="proto-frame" src="proto2-robot-skill.html"></iframe>
+  </div>
+
+  <h2>交互3：寻宝挑战赛</h2>
+  <div class="highlight-box">
+    <strong>设计逻辑：</strong>竞赛环节融合了倒计时紧迫感、实时排行榜的社交对比、事件流的即时反馈、以及成就系统的激励。让20分钟的挑战赛成为课堂的"高光时刻"。
+  </div>
+  <div class="proto-embed">
+    <div class="proto-header">
+      <span class="proto-title">原型3：寻宝挑战赛 — 倒计时+排行榜+结果</span>
+      <a class="proto-btn" href="proto3-challenge.html" target="_blank">↗ 新窗口打开</a>
+    </div>
+    <iframe class="proto-frame" src="proto3-challenge.html" style="height:560px"></iframe>
+  </div>
+</div>
+
+<!-- Task 2: Risk -->
+<div class="section" id="sec-task2-risk">
+  <h1>任务二：最容易出问题的环节</h1>
+
+  <div class="risk-card">
+    <div class="risk-title">🎯 问题环节：AI视觉识别失败导致课堂体验崩塌</div>
+    <div class="risk-meta">
+      <span class="risk-tag high">发生概率：高</span>
+      <span class="risk-tag fatal">影响：致命</span>
+    </div>
+  </div>
+
+  <h2>为什么这是最危险的环节</h2>
+  <ul>
+    <li>教室光照不均匀，同一颜色在不同位置RGB值差异大</li>
+    <li>多台设备同时运行时，旁边物品干扰识别</li>
+    <li>积木反光、阴影遮挡等物理因素不可控</li>
+    <li><strong>关键问题：孩子会把识别失败归因为"我的程序写错了"</strong>——反复调试无果后极易放弃</li>
+  </ul>
+
+  <h2>设计规避策略</h2>
+
+  <h3>策略一：源头控制——降低识别难度</h3>
+  <table>
+    <tr><th>手段</th><th>具体做法</th></tr>
+    <tr><td>标准化道具</td><td>宝石积木使用高饱和度纯色，表面哑光处理减少反光</td></tr>
+    <tr><td>标准化环境</td><td>桌垫底色为深灰（高对比度），要求教室配LED补光台灯</td></tr>
+    <tr><td>降低精度要求</td><td>仅做颜色分类（3类），不做精细形状识别——准确率可达95%+</td></tr>
+  </table>
+
+  <h3>策略二：软件容错设计</h3>
+  <table>
+    <tr><th>手段</th><th>具体做法</th></tr>
+    <tr><td>二次确认</td><td>识别后先显示"我看到的是红色，对吗？"——孩子确认后才执行</td></tr>
+    <tr><td>多帧投票</td><td>连续拍3帧取众数结果，避免单帧误判</td></tr>
+    <tr><td>置信度可视化</td><td>显示"我有92%把握这是红色"——让孩子理解AI不是100%准确</td></tr>
+  </table>
+
+  <h3>策略三：降级兜底</h3>
+  <table>
+    <tr><th>手段</th><th>具体做法</th></tr>
+    <tr><td>手动辅助模式</td><td>连续3次失败 → "要不要你来告诉机器人？"→ 孩子点按颜色按钮</td></tr>
+    <tr><td>课堂不中断</td><td>手动模式不影响其他逻辑（巡线、转向仍自动执行）</td></tr>
+    <tr><td>教学转化</td><td>老师引导："看，AI也会犯错！这就是为什么需要设计容错机制"</td></tr>
+  </table>
+
+  <div class="highlight-box green">
+    <strong>核心设计理念：</strong>把AI的"不完美"转化为教学素材，而不是让它成为体验黑洞。
+  </div>
+</div>
+
+<!-- Task 3 -->
+<div class="section" id="sec-task3">
+  <h1>任务三：落地规划</h1>
+
+  <h2>3个月MVP定义</h2>
+
+  <div class="highlight-box">
+    <strong>团队配置：</strong>后端3人、前端1人、硬件依赖外部合作方<br>
+    <strong>验证目标：</strong>"孩子在90分钟课堂里，能否通过AI+编程完成一个有成就感的任务？"
+  </div>
+
+  <h3>保留（MVP必须有）</h3>
+  <div class="mvp-grid">
+    <div class="mvp-card keep">
+      <div class="mvp-card-title">✅ 图形化编程平台</div>
+      <div class="mvp-card-desc">核心交互载体，没有它产品不成立</div>
+    </div>
+    <div class="mvp-card keep">
+      <div class="mvp-card-title">✅ AI辅助编程提示</div>
+      <div class="mvp-card-desc">核心差异化卖点，区别于普通编程课</div>
+    </div>
+    <div class="mvp-card keep">
+      <div class="mvp-card-title">✅ 颜色识别模块</div>
+      <div class="mvp-card-desc">AI能力的最小证明，最直观的体现</div>
+    </div>
+    <div class="mvp-card keep">
+      <div class="mvp-card-title">✅ 1套标准课程（3课时）</div>
+      <div class="mvp-card-desc">验证课堂效果和家长反馈</div>
+    </div>
+    <div class="mvp-card keep">
+      <div class="mvp-card-title">✅ 蓝牙通信+实机执行</div>
+      <div class="mvp-card-desc">闭环最后一环，没有它就没有"活起来"</div>
+    </div>
+    <div class="mvp-card keep">
+      <div class="mvp-card-title">✅ 基础竞赛模式</div>
+      <div class="mvp-card-desc">单人计时挑战，驱动孩子有目标感</div>
+    </div>
+  </div>
+
+  <h3>砍掉（MVP不做）</h3>
+  <div class="mvp-grid">
+    <div class="mvp-card cut">
+      <div class="mvp-card-title">✗ 多人实时对战排行榜</div>
+      <div class="mvp-card-desc">WebSocket实时同步复杂度高，3个月做不稳定</div>
+    </div>
+    <div class="mvp-card cut">
+      <div class="mvp-card-title">✗ 语音交互</div>
+      <div class="mvp-card-desc">教室噪声大，语音识别体验不可控</div>
+    </div>
+    <div class="mvp-card cut">
+      <div class="mvp-card-title">✗ 教师AI助手后台</div>
+      <div class="mvp-card-desc">需大量数据积累，MVP阶段数据不够</div>
+    </div>
+    <div class="mvp-card cut">
+      <div class="mvp-card-title">✗ 家长端报告系统</div>
+      <div class="mvp-card-desc">优先课堂闭环，报告可手动输出</div>
+    </div>
+    <div class="mvp-card cut">
+      <div class="mvp-card-title">✗ 多主题地图扩展</div>
+      <div class="mvp-card-desc">先1个主题验证核心体验</div>
+    </div>
+    <div class="mvp-card cut">
+      <div class="mvp-card-title">✗ Python文本编程模式</div>
+      <div class="mvp-card-desc">目标年龄段以图形化为主</div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <strong>取舍原则：</strong>一个完整闭环 > 多个半成品功能。所有保留功能服务于"编程→AI识别→机器人执行→看到成果"这一条线。
+  </div>
+
+  <h3>3个月里程碑</h3>
+  <div class="milestone">
+    <div class="milestone-item">
+      <div class="milestone-phase">M1</div>
+      <div class="milestone-name">核心编程平台</div>
+      <div class="milestone-time">第1-5周</div>
+      <p style="font-size:12px; color:#666; margin-top:6px">图形化编程环境 + AI积木块 + 屏幕模拟器</p>
+    </div>
+    <div class="milestone-item">
+      <div class="milestone-phase">M2</div>
+      <div class="milestone-name">硬件联调</div>
+      <div class="milestone-time">第5-9周</div>
+      <p style="font-size:12px; color:#666; margin-top:6px">蓝牙通信 + mBot2联调 + 颜色识别上线</p>
+    </div>
+    <div class="milestone-item">
+      <div class="milestone-phase">M3</div>
+      <div class="milestone-name">课程验证</div>
+      <div class="milestone-time">第9-12周</div>
+      <p style="font-size:12px; color:#666; margin-top:6px">完整课程包 + AI提示 + 3场内测课堂</p>
+    </div>
+  </div>
+
+  <h2>三个关键风险及应对</h2>
+
+  <div class="risk-card">
+    <div class="risk-title">风险一：AI识别准确率不够 → 课堂体验崩塌</div>
+    <div class="risk-meta">
+      <span class="risk-tag high">概率：高</span>
+      <span class="risk-tag fatal">影响：致命</span>
+    </div>
+    <p style="font-size:13px; color:#555; margin-top:8px"><strong>应对：</strong>① 标准化道具+环境（源头降低难度）② 多帧投票+置信度阈值（算法容错）③ 手动降级模式（兜底）④ 将AI出错转化为教学内容</p>
+    <p style="font-size:12px; color:#888; margin-top:6px">📌 验证节点：M2阶段在3间不同教室实测，要求准确率>90%</p>
+  </div>
+
+  <div class="risk-card medium">
+    <div class="risk-title">风险二：课堂网络不稳定 → AI云端服务不可用</div>
+    <div class="risk-meta">
+      <span class="risk-tag medium">概率：中高</span>
+      <span class="risk-tag high">影响：高</span>
+    </div>
+    <p style="font-size:13px; color:#555; margin-top:8px"><strong>应对：</strong>① 视觉识别用本地轻量方案（OpenCV，不依赖云端）② AI提示做本地缓存（30+高频场景预设）③ 仅个性化提示走云端，失败时降级为模板 ④ 部署要求中列明最低网络标准</p>
+    <p style="font-size:12px; color:#888; margin-top:6px">📌 验证节点：M1阶段断网测试，确保核心流程离线可完成80%</p>
+  </div>
+
+  <div class="risk-card medium">
+    <div class="risk-title">风险三：课堂标准化难 → 不同老师效果差异大</div>
+    <div class="risk-meta">
+      <span class="risk-tag high">概率：高</span>
+      <span class="risk-tag medium">影响：中高</span>
+    </div>
+    <p style="font-size:13px; color:#555; margin-top:8px"><strong>应对：</strong>① 教师端"课堂引导模式"（系统提示每阶段该做什么）② 标准化教案+关键环节话术 ③ AI辅助编程分担个别辅导压力 ④ 课前设备预检工具（5分钟自动检测）</p>
+    <p style="font-size:12px; color:#888; margin-top:6px">📌 验证节点：M3阶段安排2位新老师独立授课，不依赖研发支持</p>
+  </div>
+</div>
+</div>
+
+<script>
+function showSection(id) {
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  // Show target
+  document.getElementById('sec-' + id).classList.add('active');
+  // Update nav
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  event.target.classList.add('active');
+  // Scroll to top
+  window.scrollTo(0, 56);
+}
+</script>
+</body>
+</html>

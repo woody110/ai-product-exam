@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI寻宝探险家 - 产品架构图</title>
+<style>
+:root { color-scheme: light; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f8f9fa;
+  padding: 40px 20px;
+  color: #1a1a1a;
+}
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+h1 {
+  text-align: center;
+  font-size: 24px;
+  margin-bottom: 8px;
+  color: #1a1a1a;
+}
+.subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 40px;
+}
+.architecture {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+.layer {
+  border-radius: 12px;
+  padding: 24px 28px;
+  position: relative;
+}
+.layer-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.layer-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: #fff;
+  white-space: nowrap;
+}
+.layer-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.modules {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.module {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 14px 18px;
+  flex: 1;
+  min-width: 180px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.module-name {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #333;
+}
+.module-desc {
+  font-size: 11px;
+  color: #777;
+  line-height: 1.5;
+}
+
+/* Layer colors */
+.layer-1 { background: #e8f5e9; border: 2px solid #66bb6a; }
+.layer-1 .layer-tag { background: #43a047; }
+.layer-2 { background: #e3f2fd; border: 2px solid #42a5f5; border-top: none; border-radius: 0; }
+.layer-2 .layer-tag { background: #1e88e5; }
+.layer-3 { background: #fff3e0; border: 2px solid #ffa726; border-top: none; border-radius: 0; }
+.layer-3 .layer-tag { background: #f57c00; }
+.layer-4 { background: #f3e5f5; border: 2px solid #ab47bc; border-top: none; border-radius: 0; }
+.layer-4 .layer-tag { background: #8e24aa; }
+.layer-5 { background: #fce4ec; border: 2px solid #ef5350; border-top: none; border-radius: 0 0 12px 12px; }
+.layer-5 .layer-tag { background: #e53935; }
+
+/* Arrows between layers */
+.arrow-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  position: relative;
+  height: 0;
+  z-index: 10;
+}
+
+/* Data flow section */
+.dataflow {
+  margin-top: 48px;
+  background: #fff;
+  border-radius: 12px;
+  border: 2px solid #ddd;
+  padding: 28px;
+}
+.dataflow h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+  color: #333;
+}
+.flow-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+.flow-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 120px;
+}
+.flow-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 8px;
+  color: #fff;
+  font-weight: bold;
+}
+.flow-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2px;
+}
+.flow-desc {
+  font-size: 10px;
+  color: #888;
+  max-width: 110px;
+}
+.flow-arrow {
+  font-size: 24px;
+  color: #bbb;
+  margin: 0 8px;
+  padding-bottom: 30px;
+}
+
+.flow-step:nth-child(1) .flow-icon { background: #43a047; }
+.flow-step:nth-child(3) .flow-icon { background: #1e88e5; }
+.flow-step:nth-child(5) .flow-icon { background: #f57c00; }
+.flow-step:nth-child(7) .flow-icon { background: #8e24aa; }
+.flow-step:nth-child(9) .flow-icon { background: #e53935; }
+.flow-step:nth-child(11) .flow-icon { background: #00897b; }
+
+/* Legend */
+.legend {
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+.legend-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 8px;
+}
+.legend-items {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #555;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>AI寻宝探险家 — 产品架构图</h1>
+  <p class="subtitle">五层架构 + 核心数据流转</p>
+
+  <!-- Architecture Layers -->
+  <div class="architecture">
+    <!-- Layer 1: 教学管理层 -->
+    <div class="layer layer-1">
+      <div class="layer-header">
+        <span class="layer-tag">L5 用户层</span>
+        <span class="layer-title">教学管理层</span>
+      </div>
+      <div class="modules">
+        <div class="module">
+          <div class="module-name">教师端后台</div>
+          <div class="module-desc">课程进度管理、班级学情看板、AI提示开关配置、竞赛评分管理</div>
+        </div>
+        <div class="module">
+          <div class="module-name">学生端界面</div>
+          <div class="module-desc">图形化编程工作区、AI提示气泡、任务进度条、实时竞赛排行榜</div>
+        </div>
+        <div class="module">
+          <div class="module-name">家长端报告</div>
+          <div class="module-desc">课后学习报告、能力成长曲线、作品回放视频</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layer 2: 编程平台层 -->
+    <div class="layer layer-2">
+      <div class="layer-header">
+        <span class="layer-tag">L4 应用层</span>
+        <span class="layer-title">编程平台层</span>
+      </div>
+      <div class="modules">
+        <div class="module">
+          <div class="module-name">图形化编程引擎</div>
+          <div class="module-desc">基于Blockly的拖拽编程环境，支持AI专属积木块（识别、判断、语音）</div>
+        </div>
+        <div class="module">
+          <div class="module-name">代码编译器</div>
+          <div class="module-desc">图形化积木→Python/C代码→机器人可执行指令，实时编译</div>
+        </div>
+        <div class="module">
+          <div class="module-name">模拟器</div>
+          <div class="module-desc">在屏幕上预览机器人行为，减少反复下载等待时间</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layer 3: AI能力层 -->
+    <div class="layer layer-3">
+      <div class="layer-header">
+        <span class="layer-tag">L3 AI层</span>
+        <span class="layer-title">AI能力层（云端）</span>
+      </div>
+      <div class="modules">
+        <div class="module">
+          <div class="module-name">视觉识别服务</div>
+          <div class="module-desc">颜色识别、形状分类、路线标记检测（OpenCV + 轻量模型）</div>
+        </div>
+        <div class="module">
+          <div class="module-name">AI编程助手</div>
+          <div class="module-desc">代码逻辑检查、卡点提示生成、错误原因解释（LLM API + Prompt模板）</div>
+        </div>
+        <div class="module">
+          <div class="module-name">语音合成TTS</div>
+          <div class="module-desc">机器人语音播报，支持多种"性格"语调</div>
+        </div>
+        <div class="module">
+          <div class="module-name">学情分析引擎</div>
+          <div class="module-desc">编程行为记录→能力标签→个性化难度调节</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layer 4: 通信层 -->
+    <div class="layer layer-4">
+      <div class="layer-header">
+        <span class="layer-tag">L2 通信层</span>
+        <span class="layer-title">通信与连接层</span>
+      </div>
+      <div class="modules">
+        <div class="module">
+          <div class="module-name">蓝牙BLE连接</div>
+          <div class="module-desc">编程平台↔机器人实时通信，程序下载、状态回传</div>
+        </div>
+        <div class="module">
+          <div class="module-name">WiFi云端通道</div>
+          <div class="module-desc">编程平台↔AI云服务，视觉数据上传、AI结果下发</div>
+        </div>
+        <div class="module">
+          <div class="module-name">本地缓存/降级</div>
+          <div class="module-desc">网络异常时切换本地规则引擎，保证课堂不中断</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layer 5: 硬件层 -->
+    <div class="layer layer-5">
+      <div class="layer-header">
+        <span class="layer-tag">L1 硬件层</span>
+        <span class="layer-title">硬件设备层</span>
+      </div>
+      <div class="modules">
+        <div class="module">
+          <div class="module-name">编程机器人主体</div>
+          <div class="module-desc">mBot2 / micro:bit小车，含电机、LED、蜂鸣器</div>
+        </div>
+        <div class="module">
+          <div class="module-name">视觉模块</div>
+          <div class="module-desc">内置/外接摄像头，负责图像采集</div>
+        </div>
+        <div class="module">
+          <div class="module-name">场地道具</div>
+          <div class="module-desc">寻宝地图桌垫（标准化印刷）+ 彩色积木宝石 + 宝箱区域标记</div>
+        </div>
+        <div class="module">
+          <div class="module-name">传感器套件</div>
+          <div class="module-desc">巡线传感器、超声波避障、麦克风模块</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Flow -->
+  <div class="dataflow">
+    <h2>核心数据流转</h2>
+    <div class="flow-container">
+      <div class="flow-step">
+        <div class="flow-icon">①</div>
+        <div class="flow-label">孩子编程</div>
+        <div class="flow-desc">拖拽积木块编写寻宝逻辑</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-icon">②</div>
+        <div class="flow-label">编译下发</div>
+        <div class="flow-desc">积木→代码→蓝牙下载至机器人</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-icon">③</div>
+        <div class="flow-label">执行感知</div>
+        <div class="flow-desc">机器人运行并采集图像数据</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-icon">④</div>
+        <div class="flow-label">AI处理</div>
+        <div class="flow-desc">图像上传云端→识别结果返回</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-icon">⑤</div>
+        <div class="flow-label">决策行动</div>
+        <div class="flow-desc">根据识别结果执行分拣/转向</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-icon">⑥</div>
+        <div class="flow-label">反馈记录</div>
+        <div class="flow-desc">结果显示+学情数据记录分析</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-title">图例说明</div>
+      <div class="legend-items">
+        <div class="legend-item"><div class="legend-dot" style="background:#43a047"></div>教学管理（教师/学生/家长）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1e88e5"></div>编程平台（核心交互载体）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f57c00"></div>AI能力（云端智能服务）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8e24aa"></div>通信连接（设备↔云端桥梁）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e53935"></div>硬件设备（物理执行终端）</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

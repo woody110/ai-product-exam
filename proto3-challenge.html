@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交互原型3：寻宝挑战赛</title>
+<style>
+:root { color-scheme: light; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #0d1b2a;
+  min-height: 100vh;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #1b2838, #2d3a4a);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #ffa500;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.challenge-badge {
+  background: linear-gradient(135deg, #ff6b35, #ffa500);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.round-info {
+  font-size: 13px;
+  color: #aaa;
+}
+
+/* Timer */
+.timer-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.timer {
+  font-size: 36px;
+  font-weight: 800;
+  font-family: "SF Mono", monospace;
+  color: #fff;
+  text-shadow: 0 0 20px rgba(255,165,0,0.5);
+}
+.timer.warning { color: #ff5252; animation: timerPulse 0.5s infinite; }
+@keyframes timerPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.timer-label {
+  font-size: 11px;
+  color: #888;
+}
+
+/* Main area */
+.main {
+  display: flex;
+  height: calc(100vh - 70px);
+}
+
+/* Left: Map view */
+.map-section {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.map-title {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 12px;
+}
+.map-container {
+  width: 400px;
+  height: 400px;
+  background: #1b2838;
+  border-radius: 16px;
+  border: 2px solid #2d3a4a;
+  position: relative;
+  overflow: hidden;
+}
+/* Grid */
+.map-container::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+/* Path */
+.path {
+  position: absolute;
+  background: rgba(255,165,0,0.15);
+  border: 1px dashed rgba(255,165,0,0.4);
+  border-radius: 4px;
+}
+.path-h { height: 20px; }
+.path-v { width: 20px; }
+
+/* Map elements */
+.map-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  border-radius: 8px;
+  transition: all 0.5s ease;
+}
+.robot {
+  width: 40px; height: 40px;
+  background: rgba(124,77,255,0.3);
+  border: 2px solid #7c4dff;
+  border-radius: 50%;
+  font-size: 20px;
+  z-index: 10;
+}
+.gem {
+  width: 30px; height: 30px;
+  border-radius: 6px;
+}
+.gem-red { background: rgba(244,67,54,0.3); border: 2px solid #f44336; }
+.gem-blue { background: rgba(33,150,243,0.3); border: 2px solid #2196f3; }
+.gem-green { background: rgba(76,175,80,0.3); border: 2px solid #4caf50; }
+.chest {
+  width: 36px; height: 36px;
+  border-radius: 6px;
+  font-size: 18px;
+}
+.start-point {
+  left: 20px; top: 340px;
+}
+
+/* Right: Scoreboard */
+.scoreboard {
+  width: 320px;
+  background: #1b2838;
+  border-left: 1px solid #2d3a4a;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.scoreboard-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffa500;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.team-card {
+  background: #2d3a4a;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.team-card.highlight {
+  border: 2px solid #ffa500;
+  box-shadow: 0 0 20px rgba(255,165,0,0.2);
+}
+.team-card.me {
+  background: linear-gradient(135deg, #2d1b69, #1b2838);
+  border: 1px solid #7c4dff;
+}
+.team-rank {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffa500;
+  width: 28px;
+}
+.team-rank.first { color: #ffd700; }
+.team-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #3d4a5c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.team-info { flex: 1; }
+.team-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+.team-status {
+  font-size: 11px;
+  color: #888;
+  margin-top: 2px;
+}
+.team-score {
+  text-align: right;
+}
+.score-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #4caf50;
+}
+.score-label {
+  font-size: 10px;
+  color: #888;
+}
+
+/* Event log */
+.event-log {
+  margin-top: auto;
+  background: #0d1b2a;
+  border-radius: 10px;
+  padding: 12px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.event-title {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 8px;
+}
+.event-item {
+  font-size: 11px;
+  color: #aaa;
+  padding: 4px 0;
+  border-bottom: 1px solid #1b2838;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.event-time {
+  color: #555;
+  font-family: monospace;
+  font-size: 10px;
+}
+.event-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+.event-dot.success { background: #4caf50; }
+.event-dot.fail { background: #f44336; }
+.event-dot.info { background: #2196f3; }
+
+/* Result overlay */
+.result-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.result-overlay.show { display: flex; }
+.result-card {
+  background: #1b2838;
+  border-radius: 24px;
+  padding: 40px 50px;
+  text-align: center;
+  border: 2px solid #ffa500;
+  box-shadow: 0 20px 60px rgba(255,165,0,0.2);
+  animation: resultIn 0.5s ease;
+}
+@keyframes resultIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.result-trophy { font-size: 80px; margin-bottom: 16px; }
+.result-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffd700;
+  margin-bottom: 8px;
+}
+.result-subtitle {
+  font-size: 14px;
+  color: #aaa;
+  margin-bottom: 24px;
+}
+.result-stats {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.stat {
+  text-align: center;
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+}
+.stat-value.green { color: #4caf50; }
+.stat-value.orange { color: #ffa500; }
+.stat-value.blue { color: #2196f3; }
+.stat-label {
+  font-size: 11px;
+  color: #888;
+  margin-top: 4px;
+}
+.result-close {
+  background: #ffa500;
+  color: #000;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.result-close:hover { transform: scale(1.05); }
+
+/* Demo controls */
+.demo-controls {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+}
+.demo-btn {
+  padding: 10px 16px;
+  background: #ff6b35;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255,107,53,0.4);
+  transition: all 0.2s;
+}
+.demo-btn:hover { transform: scale(1.05); }
+.demo-btn.green { background: #4caf50; }
+.demo-btn.purple { background: #7c4dff; }
+.demo-btn.reset { background: #666; box-shadow: none; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <div class="challenge-badge">⚔️ 寻宝挑战赛</div>
+    <span class="round-info">第3关 · 彩色宝石分拣</span>
+  </div>
+  <div class="timer-section">
+    <div>
+      <div class="timer" id="timer">03:00</div>
+      <div class="timer-label">剩余时间</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <!-- Map -->
+  <div class="map-section">
+    <div class="map-title">📍 实时地图（机器人位置同步）</div>
+    <div class="map-container">
+      <!-- Paths -->
+      <div class="path path-h" style="left:40px; top:350px; width:320px;"></div>
+      <div class="path path-v" style="left:340px; top:100px; height:260px;"></div>
+      <div class="path path-h" style="left:100px; top:100px; width:260px;"></div>
+      <div class="path path-v" style="left:100px; top:100px; height:120px;"></div>
+      <div class="path path-h" style="left:100px; top:210px; width:140px;"></div>
+
+      <!-- Robot -->
+      <div class="map-item robot" id="robot" style="left:30px; top:335px;">🤖</div>
+
+      <!-- Gems -->
+      <div class="map-item gem gem-red" id="gem1" style="left:170px; top:340px;">💎</div>
+      <div class="map-item gem gem-blue" id="gem2" style="left:330px; top:200px;">💎</div>
+      <div class="map-item gem gem-green" id="gem3" style="left:140px; top:100px;">💎</div>
+
+      <!-- Chests -->
+      <div class="map-item chest" style="left:30px; top:30px; font-size:24px">📦</div>
+      <div class="map-item chest" style="left:350px; top:30px; font-size:24px">📦</div>
+      <div class="map-item chest" style="left:190px; top:200px; font-size:24px">📦</div>
+
+      <!-- Labels -->
+      <div style="position:absolute; left:22px; top:62px; font-size:10px; color:#f44336;">红宝箱</div>
+      <div style="position:absolute; left:345px; top:62px; font-size:10px; color:#2196f3;">蓝宝箱</div>
+      <div style="position:absolute; left:182px; top:232px; font-size:10px; color:#4caf50;">绿宝箱</div>
+      <div style="position:absolute; left:20px; top:370px; font-size:10px; color:#7c4dff;">起点</div>
+    </div>
+  </div>
+
+  <!-- Scoreboard -->
+  <div class="scoreboard">
+    <div class="scoreboard-title">🏆 实时排行榜</div>
+
+    <div class="team-card me highlight" id="team1">
+      <div class="team-rank first">1</div>
+      <div class="team-avatar">🦊</div>
+      <div class="team-info">
+        <div class="team-name">我的队（小狐狸组）</div>
+        <div class="team-status" id="team1-status">🟢 机器人运行中…</div>
+      </div>
+      <div class="team-score">
+        <div class="score-value" id="team1-score">2</div>
+        <div class="score-label">得分</div>
+      </div>
+    </div>
+
+    <div class="team-card" id="team2">
+      <div class="team-rank">2</div>
+      <div class="team-avatar">🐻</div>
+      <div class="team-info">
+        <div class="team-name">大熊组</div>
+        <div class="team-status">🟢 已收集1颗宝石</div>
+      </div>
+      <div class="team-score">
+        <div class="score-value">1</div>
+        <div class="score-label">得分</div>
+      </div>
+    </div>
+
+    <div class="team-card" id="team3">
+      <div class="team-rank">3</div>
+      <div class="team-avatar">🐰</div>
+      <div class="team-info">
+        <div class="team-name">闪电兔组</div>
+        <div class="team-status">🟡 机器人识别中…</div>
+      </div>
+      <div class="team-score">
+        <div class="score-value">1</div>
+        <div class="score-label">得分</div>
+      </div>
+    </div>
+
+    <div class="team-card" id="team4">
+      <div class="team-rank">4</div>
+      <div class="team-avatar">🐢</div>
+      <div class="team-info">
+        <div class="team-name">小乌龟组</div>
+        <div class="team-status">🔴 识别出错，重试中</div>
+      </div>
+      <div class="team-score">
+        <div class="score-value">0</div>
+        <div class="score-label">得分</div>
+      </div>
+    </div>
+
+    <!-- Event Log -->
+    <div class="event-log">
+      <div class="event-title">📋 实时事件</div>
+      <div class="event-item">
+        <span class="event-time">02:45</span>
+        <div class="event-dot success"></div>
+        <span>小狐狸组：红色宝石 → 红宝箱 ✓</span>
+      </div>
+      <div class="event-item">
+        <span class="event-time">02:30</span>
+        <div class="event-dot success"></div>
+        <span>大熊组：蓝色宝石 → 蓝宝箱 ✓</span>
+      </div>
+      <div class="event-item">
+        <span class="event-time">02:15</span>
+        <div class="event-dot fail"></div>
+        <span>小乌龟组：绿色宝石 → 红宝箱 ✗ (-1分)</span>
+      </div>
+      <div class="event-item">
+        <span class="event-time">02:00</span>
+        <div class="event-dot info"></div>
+        <span>闪电兔组：机器人到达目标区域</span>
+      </div>
+      <div class="event-item">
+        <span class="event-time">01:48</span>
+        <div class="event-dot success"></div>
+        <span>小狐狸组：绿色宝石 → 绿宝箱 ✓</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Result Overlay -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-trophy">🏆</div>
+    <div class="result-title">挑战完成！</div>
+    <div class="result-subtitle">小狐狸组获得本轮第一名</div>
+    <div class="result-stats">
+      <div class="stat">
+        <div class="stat-value green">3</div>
+        <div class="stat-label">正确分拣</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value orange">0</div>
+        <div class="stat-label">错误分拣</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value blue">1:23</div>
+        <div class="stat-label">用时</div>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;">
+      <div style="font-size:12px; color:#888; margin-bottom:8px;">获得成就：</div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <span style="background:#2d3a4a; padding:6px 12px; border-radius:16px; font-size:11px;">🎯 零失误</span>
+        <span style="background:#2d3a4a; padding:6px 12px; border-radius:16px; font-size:11px;">⚡ 速度王</span>
+        <span style="background:#2d3a4a; padding:6px 12px; border-radius:16px; font-size:11px;">🧠 全能选手</span>
+      </div>
+    </div>
+    <button class="result-close" onclick="closeResult()">太棒了！查看详细报告 →</button>
+  </div>
+</div>
+
+<!-- Demo Controls -->
+<div class="demo-controls">
+  <button class="demo-btn" onclick="startCountdown()">开始倒计时</button>
+  <button class="demo-btn green" onclick="simulateScore()">模拟：得分+1</button>
+  <button class="demo-btn purple" onclick="showResult()">模拟：显示结果</button>
+  <button class="demo-btn reset" onclick="resetDemo()">重置演示</button>
+</div>
+
+<script>
+let timeLeft = 180;
+let timerInterval = null;
+let robotPositions = [
+  {left: 30, top: 335},
+  {left: 160, top: 335},
+  {left: 330, top: 335},
+  {left: 330, top: 190},
+  {left: 130, top: 95},
+];
+let robotStep = 0;
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function startCountdown() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer').textContent = formatTime(timeLeft);
+    if (timeLeft <= 30) {
+      document.getElementById('timer').classList.add('warning');
+    }
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      showResult();
+    }
+    // Move robot every 8 seconds
+    if (timeLeft % 8 === 0 && robotStep < robotPositions.length - 1) {
+      robotStep++;
+      moveRobot();
+    }
+  }, 1000);
+}
+
+function moveRobot() {
+  const robot = document.getElementById('robot');
+  const pos = robotPositions[robotStep];
+  robot.style.left = pos.left + 'px';
+  robot.style.top = pos.top + 'px';
+}
+
+function simulateScore() {
+  const scoreEl = document.getElementById('team1-score');
+  let score = parseInt(scoreEl.textContent);
+  score++;
+  scoreEl.textContent = score;
+  scoreEl.style.transform = 'scale(1.3)';
+  setTimeout(() => { scoreEl.style.transform = 'scale(1)'; }, 300);
+
+  // Hide a gem
+  const gems = ['gem1','gem2','gem3'];
+  for (let g of gems) {
+    const el = document.getElementById(g);
+    if (el.style.display !== 'none') {
+      el.style.display = 'none';
+      break;
+    }
+  }
+}
+
+function showResult() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  document.getElementById('resultOverlay').classList.add('show');
+}
+
+function closeResult() {
+  document.getElementById('resultOverlay').classList.remove('show');
+}
+
+function resetDemo() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timeLeft = 180;
+  robotStep = 0;
+  document.getElementById('timer').textContent = '03:00';
+  document.getElementById('timer').classList.remove('warning');
+  document.getElementById('team1-score').textContent = '2';
+  document.getElementById('robot').style.left = '30px';
+  document.getElementById('robot').style.top = '335px';
+  document.getElementById('gem1').style.display = 'flex';
+  document.getElementById('gem2').style.display = 'flex';
+  document.getElementById('gem3').style.display = 'flex';
+  closeResult();
+}
+</script>
+</body>
+</html>

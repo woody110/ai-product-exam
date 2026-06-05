@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交互原型1：AI辅助编程提示</title>
+<style>
+:root { color-scheme: light; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #1e1e2e;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* Top bar */
+.topbar {
+  background: #2d2d3f;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #3d3d5c;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #ff6b35, #ffa500);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.project-name {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.btn-run {
+  background: #4caf50;
+  color: #fff;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+.btn-run:hover { background: #43a047; transform: scale(1.02); }
+.btn-download {
+  background: #7c4dff;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-download:hover { background: #651fff; }
+
+/* Main layout */
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Left: Task panel */
+.task-panel {
+  width: 240px;
+  background: #252537;
+  padding: 16px;
+  border-right: 1px solid #3d3d5c;
+  overflow-y: auto;
+}
+.task-title {
+  color: #ffa500;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.task-list {
+  list-style: none;
+}
+.task-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #ccc;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  transition: background 0.2s;
+}
+.task-item.completed {
+  color: #888;
+  text-decoration: line-through;
+}
+.task-item.active {
+  background: #3d3d5c;
+  color: #fff;
+  border: 1px solid #7c4dff;
+}
+.task-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #555;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+.task-item.completed .task-check {
+  background: #4caf50;
+  border-color: #4caf50;
+  color: #fff;
+}
+.task-item.active .task-check {
+  border-color: #7c4dff;
+}
+
+/* Center: Code area */
+.code-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.code-header {
+  padding: 8px 16px;
+  background: #2d2d3f;
+  border-bottom: 1px solid #3d3d5c;
+  display: flex;
+  gap: 12px;
+}
+.tab {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #888;
+  cursor: pointer;
+}
+.tab.active {
+  background: #3d3d5c;
+  color: #fff;
+}
+.blocks-canvas {
+  flex: 1;
+  padding: 24px;
+  overflow: auto;
+  position: relative;
+}
+
+/* Block programming visual */
+.block-group {
+  margin-bottom: 4px;
+}
+.block {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  margin-left: 0;
+  position: relative;
+  gap: 6px;
+}
+.block-event { background: #e6a817; }
+.block-control { background: #f08c00; margin-left: 20px; }
+.block-sensor { background: #2196f3; margin-left: 40px; }
+.block-action { background: #9c27b0; margin-left: 40px; }
+.block-missing {
+  background: #3d3d5c;
+  border: 2px dashed #ff5252;
+  margin-left: 40px;
+  color: #ff5252;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0%, 100% { border-color: #ff5252; }
+  50% { border-color: #ff8a80; }
+}
+.block-indent { margin-left: 60px; }
+.block-value {
+  background: rgba(255,255,255,0.2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.connector {
+  width: 2px;
+  height: 8px;
+  background: #555;
+  margin-left: 30px;
+}
+
+/* AI Hint Bubble */
+.ai-hint-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.3);
+  display: none;
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.ai-hint-overlay.show { display: flex; }
+
+.ai-hint-bubble {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 340px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  overflow: hidden;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-50%) translateX(20px); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+.hint-header {
+  background: linear-gradient(135deg, #7c4dff, #448aff);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hint-avatar {
+  width: 36px;
+  height: 36px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.hint-name {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.hint-role {
+  color: rgba(255,255,255,0.7);
+  font-size: 11px;
+}
+.hint-body {
+  padding: 20px;
+}
+.hint-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+.hint-text strong {
+  color: #7c4dff;
+}
+.hint-question {
+  background: #f5f0ff;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #5c35cc;
+  margin-bottom: 16px;
+  border-left: 3px solid #7c4dff;
+}
+.hint-actions {
+  display: flex;
+  gap: 8px;
+}
+.hint-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+.hint-btn-primary {
+  background: #7c4dff;
+  color: #fff;
+}
+.hint-btn-primary:hover { background: #651fff; }
+.hint-btn-secondary {
+  background: #f0f0f0;
+  color: #666;
+}
+.hint-btn-secondary:hover { background: #e0e0e0; }
+.hint-btn-more {
+  background: #fff3e0;
+  color: #f57c00;
+}
+.hint-btn-more:hover { background: #ffe0b2; }
+
+/* Hint levels indicator */
+.hint-level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.level-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ddd;
+}
+.level-dot.active { background: #7c4dff; }
+.level-label {
+  font-size: 10px;
+  color: #999;
+  margin-left: 4px;
+}
+
+/* Timer warning */
+.timer-bar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2d2d3f;
+  border: 1px solid #3d3d5c;
+  border-radius: 20px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #ffa500;
+}
+.timer-icon { font-size: 14px; }
+
+/* Status bar */
+.status-bar {
+  background: #252537;
+  padding: 8px 16px;
+  border-top: 1px solid #3d3d5c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #888;
+}
+.ai-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4caf50;
+  animation: blink 2s infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Demo controls */
+.demo-controls {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+}
+.demo-btn {
+  padding: 10px 16px;
+  background: #ff6b35;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255,107,53,0.4);
+  transition: all 0.2s;
+}
+.demo-btn:hover { transform: scale(1.05); }
+.demo-btn.reset { background: #666; box-shadow: none; }
+
+/* Typing animation */
+.typing { display: none; }
+.typing.show { display: inline-flex; gap: 4px; align-items: center; }
+.typing span {
+  width: 6px; height: 6px; background: #7c4dff; border-radius: 50%;
+  animation: typing 1.2s infinite;
+}
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">🤖</div>
+    <span class="project-name">AI寻宝探险家 — 我的寻宝程序</span>
+  </div>
+  <div class="topbar-right">
+    <button class="btn-run" onclick="runCode()">▶ 运行测试</button>
+    <button class="btn-download">⬇ 下载到机器人</button>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <!-- Task Panel -->
+  <div class="task-panel">
+    <div class="task-title">📋 寻宝任务清单</div>
+    <ul class="task-list">
+      <li class="task-item completed">
+        <div class="task-check">✓</div>
+        <span>机器人沿黑线前进</span>
+      </li>
+      <li class="task-item completed">
+        <div class="task-check">✓</div>
+        <span>遇到路口时右转</span>
+      </li>
+      <li class="task-item active">
+        <div class="task-check"></div>
+        <span>看到红色宝石 → 推入红色宝箱</span>
+      </li>
+      <li class="task-item">
+        <div class="task-check"></div>
+        <span>看到蓝色宝石 → 推入蓝色宝箱</span>
+      </li>
+      <li class="task-item">
+        <div class="task-check"></div>
+        <span>所有宝石归位后播报结果</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Code Canvas -->
+  <div class="code-area">
+    <div class="code-header">
+      <div class="tab active">🧩 积木模式</div>
+      <div class="tab">{ } 代码模式</div>
+    </div>
+    <div class="blocks-canvas" id="canvas">
+      <!-- Block code -->
+      <div class="block-group">
+        <div class="block block-event">📡 当摄像头检测到物体</div>
+      </div>
+      <div class="connector"></div>
+      <div class="block-group">
+        <div class="block block-control">🔄 如果 <span class="block-value">颜色 = 红色</span></div>
+      </div>
+      <div class="connector" style="margin-left:50px"></div>
+      <div class="block-group">
+        <div class="block block-action block-indent" style="margin-left:60px">⚙️ 机器人前进 <span class="block-value">10厘米</span></div>
+      </div>
+      <div class="connector" style="margin-left:50px"></div>
+      <div class="block-group">
+        <div class="block block-missing" id="missing-block">❓ 这里需要一个动作…机器人该怎么把宝石推进宝箱？</div>
+      </div>
+      <div class="connector"></div>
+      <div class="block-group">
+        <div class="block block-control">🔄 如果 <span class="block-value">颜色 = 蓝色</span></div>
+      </div>
+      <div class="connector" style="margin-left:50px"></div>
+      <div class="block-group">
+        <div class="block block-sensor" style="margin-left:60px; opacity:0.4">🔍 待补充…</div>
+      </div>
+
+      <!-- Timer bar -->
+      <div class="timer-bar">
+        <span class="timer-icon">⏱</span>
+        <span>已编程 12 分钟 | 当前步骤停留 <strong style="color:#ff5252">3分28秒</strong></span>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="ai-status">
+        <div class="ai-dot"></div>
+        <span>AI助手就绪 — 检测到你可能遇到了困难</span>
+      </div>
+      <span>任务进度：2/5</span>
+    </div>
+  </div>
+</div>
+
+<!-- AI Hint Overlay -->
+<div class="ai-hint-overlay" id="hintOverlay">
+  <div class="ai-hint-bubble">
+    <div class="hint-header">
+      <div class="hint-avatar">🧙</div>
+      <div>
+        <div class="hint-name">探险导师小AI</div>
+        <div class="hint-role">发现你停了一会儿，需要一个小提示吗？</div>
+      </div>
+    </div>
+    <div class="hint-body" id="hintBody">
+      <!-- Level 1 hint (default) -->
+      <div id="hint-level-1">
+        <div class="hint-level">
+          <div class="level-dot active"></div>
+          <div class="level-dot"></div>
+          <div class="level-dot"></div>
+          <span class="level-label">提示等级 1/3（方向引导）</span>
+        </div>
+        <div class="hint-text">
+          看起来你已经让机器人<strong>找到了红色宝石</strong>并且前进了——很棒！💪<br><br>
+          现在想想：宝石在机器人前面，宝箱在右边。机器人需要做什么动作才能把宝石"推"到右边？
+        </div>
+        <div class="hint-question">
+          💡 提示：想想你平时用扫帚扫东西到角落，你会怎么做？
+        </div>
+        <div class="hint-actions">
+          <button class="hint-btn hint-btn-secondary" onclick="closeHint()">我懂了！</button>
+          <button class="hint-btn hint-btn-more" onclick="showLevel2()">还是不太明白…</button>
+        </div>
+      </div>
+
+      <!-- Level 2 hint -->
+      <div id="hint-level-2" style="display:none">
+        <div class="hint-level">
+          <div class="level-dot active"></div>
+          <div class="level-dot active"></div>
+          <div class="level-dot"></div>
+          <span class="level-label">提示等级 2/3（思路拆解）</span>
+        </div>
+        <div class="hint-text">
+          没关系，我们拆开来想：<br><br>
+          <strong>第一步：</strong>机器人要面朝宝箱方向 → 需要<strong>转向</strong><br>
+          <strong>第二步：</strong>推着宝石往前走 → 需要<strong>前进</strong><br><br>
+          所以你需要哪两个积木块？试试从左边的"动作"分类里找找看🔍
+        </div>
+        <div class="hint-actions">
+          <button class="hint-btn hint-btn-secondary" onclick="closeHint()">我知道了！</button>
+          <button class="hint-btn hint-btn-more" onclick="showLevel3()">告诉我答案</button>
+        </div>
+      </div>
+
+      <!-- Level 3 hint -->
+      <div id="hint-level-3" style="display:none">
+        <div class="hint-level">
+          <div class="level-dot active"></div>
+          <div class="level-dot active"></div>
+          <div class="level-dot active"></div>
+          <span class="level-label">提示等级 3/3（具体指导）</span>
+        </div>
+        <div class="hint-text">
+          这次直接告诉你，下次试着自己想哦！😊<br><br>
+          你需要放入两个积木：<br>
+          <strong>① "右转90度"</strong> — 让机器人面朝宝箱<br>
+          <strong>② "前进15厘米"</strong> — 推宝石进宝箱<br><br>
+          试试拖进去看看效果吧！
+        </div>
+        <div class="hint-actions">
+          <button class="hint-btn hint-btn-primary" onclick="applyHint()">帮我放入积木</button>
+          <button class="hint-btn hint-btn-secondary" onclick="closeHint()">我自己来</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Controls -->
+<div class="demo-controls">
+  <button class="demo-btn" onclick="triggerHint()">模拟：触发AI提示</button>
+  <button class="demo-btn reset" onclick="resetDemo()">重置演示</button>
+</div>
+
+<script>
+function triggerHint() {
+  document.getElementById('hintOverlay').classList.add('show');
+  document.getElementById('hint-level-1').style.display = 'block';
+  document.getElementById('hint-level-2').style.display = 'none';
+  document.getElementById('hint-level-3').style.display = 'none';
+}
+
+function closeHint() {
+  document.getElementById('hintOverlay').classList.remove('show');
+}
+
+function showLevel2() {
+  document.getElementById('hint-level-1').style.display = 'none';
+  document.getElementById('hint-level-2').style.display = 'block';
+}
+
+function showLevel3() {
+  document.getElementById('hint-level-2').style.display = 'none';
+  document.getElementById('hint-level-3').style.display = 'block';
+}
+
+function applyHint() {
+  closeHint();
+  const missingBlock = document.getElementById('missing-block');
+  missingBlock.className = 'block block-action';
+  missingBlock.style.marginLeft = '60px';
+  missingBlock.innerHTML = '⚙️ 右转 <span class="block-value">90度</span>';
+
+  // Add second block
+  const connector = document.createElement('div');
+  connector.className = 'connector';
+  connector.style.marginLeft = '50px';
+
+  const newGroup = document.createElement('div');
+  newGroup.className = 'block-group';
+  newGroup.innerHTML = '<div class="block block-action" style="margin-left:60px">⚙️ 前进 <span class="block-value">15厘米</span></div>';
+
+  missingBlock.parentElement.after(connector);
+  connector.after(newGroup);
+}
+
+function runCode() {
+  alert('🚀 模拟运行中…机器人开始执行寻宝程序！');
+}
+
+function resetDemo() {
+  location.reload();
+}
+</script>
+</body>
+</html>

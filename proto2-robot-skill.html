@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交互原型2：机器人学会新能力</title>
+<style>
+:root { color-scheme: light; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f0f4f8;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 800px;
+}
+
+.title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 8px;
+}
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 30px;
+}
+
+/* Timeline progress */
+.timeline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40px;
+  gap: 0;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.step-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: #e0e0e0;
+  border: 3px solid #ccc;
+  transition: all 0.5s;
+  position: relative;
+  z-index: 2;
+}
+.step-circle.active {
+  background: #7c4dff;
+  border-color: #7c4dff;
+  box-shadow: 0 4px 20px rgba(124,77,255,0.4);
+  animation: scaleUp 0.4s ease;
+}
+.step-circle.done {
+  background: #4caf50;
+  border-color: #4caf50;
+}
+@keyframes scaleUp {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.step-label {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #888;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+.step-label.active { color: #7c4dff; font-weight: 600; }
+.step-label.done { color: #4caf50; }
+.step-line {
+  width: 80px;
+  height: 3px;
+  background: #e0e0e0;
+  margin: 0 -5px;
+  margin-bottom: 20px;
+  transition: background 0.5s;
+}
+.step-line.done { background: #4caf50; }
+.step-line.active { background: linear-gradient(90deg, #4caf50, #7c4dff); }
+
+/* Main card */
+.main-card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+  padding: 40px;
+  text-align: center;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+/* State: Compiling */
+.state-compile .compile-icon {
+  font-size: 60px;
+  margin-bottom: 20px;
+  animation: spin 2s linear infinite;
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.state-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+.state-desc {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 20px;
+}
+.progress-bar {
+  width: 300px;
+  height: 8px;
+  background: #eee;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7c4dff, #448aff);
+  border-radius: 4px;
+  transition: width 0.3s;
+  width: 0%;
+}
+
+/* State: Downloading */
+.state-download .download-anim {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  margin-bottom: 20px;
+}
+.phone-icon {
+  font-size: 50px;
+  position: absolute;
+  left: 10px;
+  top: 30px;
+}
+.robot-icon {
+  font-size: 50px;
+  position: absolute;
+  right: 10px;
+  top: 30px;
+}
+.signal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 4px;
+}
+.signal-dot {
+  width: 6px;
+  height: 6px;
+  background: #7c4dff;
+  border-radius: 50%;
+  animation: signalMove 1s infinite;
+}
+.signal-dot:nth-child(2) { animation-delay: 0.2s; }
+.signal-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes signalMove {
+  0% { opacity: 0; transform: translateX(-10px); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(10px); }
+}
+
+/* State: Success */
+.state-success .success-icon {
+  font-size: 80px;
+  margin-bottom: 16px;
+  animation: bounceIn 0.6s ease;
+}
+@keyframes bounceIn {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+.success-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.skill-card {
+  background: linear-gradient(135deg, #f3e5f5, #e8eaf6);
+  border-radius: 12px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.skill-icon { font-size: 32px; }
+.skill-info { text-align: left; }
+.skill-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+.skill-desc {
+  font-size: 11px;
+  color: #777;
+}
+.btn-test {
+  background: #4caf50;
+  color: #fff;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(76,175,80,0.3);
+}
+.btn-test:hover { transform: scale(1.05); background: #43a047; }
+
+/* State: Testing */
+.state-testing .robot-run {
+  font-size: 60px;
+  margin-bottom: 16px;
+  animation: moveRight 2s ease-in-out infinite;
+}
+@keyframes moveRight {
+  0%, 100% { transform: translateX(-30px); }
+  50% { transform: translateX(30px); }
+}
+.live-feed {
+  background: #1a1a2e;
+  border-radius: 10px;
+  padding: 12px 20px;
+  color: #4caf50;
+  font-family: monospace;
+  font-size: 12px;
+  text-align: left;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 16px;
+  min-height: 80px;
+}
+.feed-line {
+  margin-bottom: 4px;
+  opacity: 0;
+  animation: fadeInLine 0.3s ease forwards;
+}
+.feed-line:nth-child(1) { animation-delay: 0s; }
+.feed-line:nth-child(2) { animation-delay: 0.8s; }
+.feed-line:nth-child(3) { animation-delay: 1.6s; }
+.feed-line:nth-child(4) { animation-delay: 2.4s; color: #ffa500; }
+@keyframes fadeInLine {
+  to { opacity: 1; }
+}
+
+/* Hidden states */
+.state { display: none; }
+.state.visible { display: flex; flex-direction: column; align-items: center; }
+
+/* Demo controls */
+.demo-controls {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+}
+.demo-btn {
+  padding: 10px 16px;
+  background: #ff6b35;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255,107,53,0.4);
+  transition: all 0.2s;
+}
+.demo-btn:hover { transform: scale(1.05); }
+.demo-btn.reset { background: #666; box-shadow: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="title">编程 → 下载 → 执行：教会机器人新能力</div>
+  <div class="subtitle">这是孩子点击"下载到机器人"后的完整反馈体验</div>
+
+  <!-- Timeline -->
+  <div class="timeline">
+    <div class="step">
+      <div class="step-circle" id="s1">🧩</div>
+      <div class="step-label" id="l1">编译代码</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step">
+      <div class="step-circle" id="s2">📡</div>
+      <div class="step-label" id="l2">下载到机器人</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step">
+      <div class="step-circle" id="s3">✅</div>
+      <div class="step-label" id="l3">学会新能力！</div>
+    </div>
+    <div class="step-line" id="line3"></div>
+    <div class="step">
+      <div class="step-circle" id="s4">🏃</div>
+      <div class="step-label" id="l4">实机测试</div>
+    </div>
+  </div>
+
+  <!-- Main Card -->
+  <div class="main-card">
+    <!-- Initial State -->
+    <div class="state visible" id="state-initial">
+      <div style="font-size:60px; margin-bottom:16px">🧩</div>
+      <div class="state-text">程序已就绪</div>
+      <div class="state-desc">你的寻宝程序已完成编写，点击下方按钮下载到机器人</div>
+      <button class="btn-test" onclick="startProcess()" style="background:#7c4dff; box-shadow: 0 4px 15px rgba(124,77,255,0.3);">⬇ 下载到机器人</button>
+    </div>
+
+    <!-- State 1: Compiling -->
+    <div class="state" id="state-compile">
+      <div class="compile-icon">⚙️</div>
+      <div class="state-text">正在编译你的程序…</div>
+      <div class="state-desc">把积木块翻译成机器人能懂的语言</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="compile-progress"></div>
+      </div>
+    </div>
+
+    <!-- State 2: Downloading -->
+    <div class="state" id="state-download">
+      <div class="download-anim">
+        <div class="phone-icon">💻</div>
+        <div class="signal">
+          <div class="signal-dot"></div>
+          <div class="signal-dot"></div>
+          <div class="signal-dot"></div>
+        </div>
+        <div class="robot-icon">🤖</div>
+      </div>
+      <div class="state-text">正在传输到机器人…</div>
+      <div class="state-desc">通过蓝牙发送中，请保持机器人在附近</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="download-progress"></div>
+      </div>
+    </div>
+
+    <!-- State 3: Success -->
+    <div class="state" id="state-success">
+      <div class="success-icon">🎉</div>
+      <div class="state-text">机器人学会了新能力！</div>
+      <div class="success-badge">🌟 解锁能力：颜色识别 + 智能分拣</div>
+      <div class="skill-card">
+        <div class="skill-icon">👁️</div>
+        <div class="skill-info">
+          <div class="skill-name">看到红色 → 推入红色宝箱</div>
+          <div class="skill-desc">机器人现在能识别红色物体并执行分拣动作了</div>
+        </div>
+      </div>
+      <button class="btn-test" onclick="startTest()">🏃 开始实机测试！</button>
+    </div>
+
+    <!-- State 4: Testing -->
+    <div class="state" id="state-testing">
+      <div class="robot-run">🤖</div>
+      <div class="state-text">机器人正在执行…</div>
+      <div class="live-feed">
+        <div class="feed-line">▶ 启动巡线模式…前进中</div>
+        <div class="feed-line">👁 检测到物体：红色方块 (置信度 94%)</div>
+        <div class="feed-line">↩️ 执行动作：右转90° → 前进15cm</div>
+        <div class="feed-line">✅ 宝石已送入红色宝箱！任务完成 🎉</div>
+      </div>
+      <div class="state-desc">实时日志来自机器人传感器反馈</div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Controls -->
+<div class="demo-controls">
+  <button class="demo-btn" onclick="startProcess()">播放完整流程</button>
+  <button class="demo-btn reset" onclick="resetDemo()">重置演示</button>
+</div>
+
+<script>
+let currentStep = 0;
+
+function showState(id) {
+  document.querySelectorAll('.state').forEach(s => s.classList.remove('visible'));
+  document.getElementById(id).classList.add('visible');
+}
+
+function updateTimeline(step) {
+  const circles = ['s1','s2','s3','s4'];
+  const labels = ['l1','l2','l3','l4'];
+  const lines = ['line1','line2','line3'];
+
+  circles.forEach((c, i) => {
+    const el = document.getElementById(c);
+    el.classList.remove('active','done');
+    if (i < step) el.classList.add('done');
+    else if (i === step) el.classList.add('active');
+  });
+  labels.forEach((l, i) => {
+    const el = document.getElementById(l);
+    el.classList.remove('active','done');
+    if (i < step) el.classList.add('done');
+    else if (i === step) el.classList.add('active');
+  });
+  lines.forEach((ln, i) => {
+    const el = document.getElementById(ln);
+    el.classList.remove('done','active');
+    if (i < step) el.classList.add('done');
+    else if (i === step) el.classList.add('active');
+  });
+}
+
+function animateProgress(id, duration, callback) {
+  const el = document.getElementById(id);
+  el.style.width = '0%';
+  let start = null;
+  function frame(ts) {
+    if (!start) start = ts;
+    const p = Math.min((ts - start) / duration, 1);
+    el.style.width = (p * 100) + '%';
+    if (p < 1) requestAnimationFrame(frame);
+    else if (callback) callback();
+  }
+  requestAnimationFrame(frame);
+}
+
+function startProcess() {
+  currentStep = 0;
+  // Step 1: Compile
+  updateTimeline(0);
+  showState('state-compile');
+  animateProgress('compile-progress', 1500, () => {
+    // Step 2: Download
+    updateTimeline(1);
+    showState('state-download');
+    animateProgress('download-progress', 2000, () => {
+      // Step 3: Success
+      updateTimeline(2);
+      showState('state-success');
+    });
+  });
+}
+
+function startTest() {
+  updateTimeline(3);
+  showState('state-testing');
+}
+
+function resetDemo() {
+  showState('state-initial');
+  updateTimeline(-1);
+}
+</script>
+</body>
+</html>
